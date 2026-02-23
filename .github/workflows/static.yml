@@ -15,12 +15,19 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Download PaperMC
+      - name: Download Server
         run: |
           wget https://api.papermc.io/v2/projects/paper/versions/1.21.1/builds/117/downloads/paper-1.21.1-117.jar -O server.jar
 
       - name: Accept EULA
         run: echo "eula=true" > eula.txt
 
-      - name: Run Server
-        run: java -Xmx4G -Xms4G -jar server.jar nogui
+      - name: Setup Tunnel and Run
+        run: |
+          # تحميل أداة لإظهار الـ IP (Playit)
+          curl -SsL https://playit-cloud.github.io/ppa/key.gpg | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/playit.gpg > /dev/null
+          echo "deb [signed-by=/etc/apt/trusted.gpg.d/playit.gpg] https://playit-cloud.github.io/ppa/data-ppa /" | sudo tee /etc/apt/sources.list.d/playit-cloud.list
+          sudo apt update && sudo apt install playit -y
+          # تشغيل السيرفر والنفق معاً
+          java -Xmx6G -Xms6G -jar server.jar nogui &
+          playit setup
